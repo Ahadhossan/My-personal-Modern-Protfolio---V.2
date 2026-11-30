@@ -1,16 +1,9 @@
-
-
 "use client";
 
-import { useEffect, useState, type SVGProps } from "react";
+import { type SVGProps, type ReactNode } from "react";
 import { Heart } from "lucide-react";
 import { FaGithub, FaLinkedin, FaWhatsapp } from "react-icons/fa6";
-import {
-  AnimatePresence,
-  motion,
-  useReducedMotion,
-  type Variants,
-} from "framer-motion";
+import { motion, useReducedMotion, type Variants } from "framer-motion";
 
 type SvgProps = SVGProps<SVGSVGElement>;
 
@@ -259,115 +252,6 @@ const waveVariants: Variants = {
   },
 };
 
-/* ---------- Visitor Location + Local Time ---------- */
-
-const useVisitorInfo = () => {
-  const [time, setTime] = useState("");
-  const [place, setPlace] = useState("Detecting location...");
-  const [gmt, setGmt] = useState("");
-
-  useEffect(() => {
-    let active = true;
-
-    // Detect visitor's local time and timezone
-    const updateTime = () => {
-      const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-
-      const now = new Date();
-
-      const localTime = new Intl.DateTimeFormat("en-US", {
-        hour: "numeric",
-        minute: "2-digit",
-        hour12: true,
-        timeZone,
-      }).format(now);
-
-      const offset = new Intl.DateTimeFormat("en-US", {
-        timeZone,
-        timeZoneName: "shortOffset",
-      })
-        .formatToParts(now)
-        .find((part) => part.type === "timeZoneName")?.value;
-
-      if (active) {
-        setTime(localTime);
-        setGmt(offset || "GMT");
-      }
-    };
-
-    updateTime();
-
-    const timer = window.setInterval(updateTime, 15000);
-
-    // Detect actual device location
-    if (!navigator.geolocation) {
-      setPlace("Location unavailable");
-
-      return () => {
-        active = false;
-        window.clearInterval(timer);
-      };
-    }
-
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        try {
-          const { latitude, longitude } = position.coords;
-
-          const response = await fetch(
-            `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`,
-          );
-
-          if (!response.ok) {
-            throw new Error("Location lookup failed");
-          }
-
-          const data = await response.json();
-
-          const city =
-            data.city ||
-            data.locality ||
-            data.localityInfo?.administrative?.[0]?.name ||
-            "";
-
-          const country = data.countryName || "";
-
-          const location = [city, country].filter(Boolean).join(", ");
-
-          if (active) {
-            setPlace(location || "Location unavailable");
-          }
-        } catch (error) {
-          console.error("Reverse geocoding error:", error);
-
-          if (active) {
-            setPlace("Location unavailable");
-          }
-        }
-      },
-      (error) => {
-        console.warn("Geolocation error:", error.message);
-
-        if (active) {
-          setPlace("Location permission needed");
-        }
-      },
-      {
-        enableHighAccuracy: false,
-        timeout: 10000,
-        maximumAge: 600000,
-      },
-    );
-
-    return () => {
-      active = false;
-      window.clearInterval(timer);
-    };
-  }, []);
-
-  return { time, place, gmt };
-};
-
 /* ---------- Small Components ---------- */
 
 const AccentBar = ({ reduceMotion }: { reduceMotion: boolean }) => (
@@ -385,15 +269,13 @@ const AccentBar = ({ reduceMotion }: { reduceMotion: boolean }) => (
   </div>
 );
 
-const Mask = ({ children }: { children: React.ReactNode }) => (
+const Mask = ({ children }: { children: ReactNode }) => (
   <span className="block overflow-hidden pb-1">{children}</span>
 );
 
 /* ---------- Footer Component ---------- */
 
 const Footer = () => {
-  const { time, place, gmt } = useVisitorInfo();
-
   const reduceMotion = Boolean(useReducedMotion());
 
   const item = reduceMotion ? still : footerItems;
@@ -407,7 +289,7 @@ const Footer = () => {
         amount: 0.12,
       }}
       variants={reduceMotion ? still : footerContent}
-      className="relative isolate overflow-hidden bg-[#070d18] text-slate-200"
+      className="relative isolate overflow-hidden bg-[#070d18] text-slate-300"
     >
       {/* Background Glows */}
 
@@ -612,7 +494,7 @@ const Footer = () => {
 
               <motion.p
                 variants={reduceMotion ? still : signatureVariants}
-                className="mt-5 pr-3 text-2xl italic text-slate-300 sm:mt-6 sm:text-3xl"
+                className="mt-5 pr-3 text-2xl italic sm:mt-6 sm:text-3xl"
                 style={{
                   fontFamily: "'Mrs Saint Delafield', 'Segoe Script', cursive",
                 }}
@@ -660,7 +542,7 @@ const Footer = () => {
 
         <motion.div
           variants={item}
-          className="relative mt-12 grid gap-4 pt-6 text-center text-xs text-gray-400 sm:mt-14 sm:text-sm lg:grid-cols-[1fr_auto_1fr] lg:items-center"
+          className="relative mt-12 grid gap-4 pt-6 text-center text-xs text-gray-400 sm:mt-14 sm:text-sm lg:grid-cols-2 lg:items-center"
         >
           {/* Animated Border */}
 
@@ -676,77 +558,6 @@ const Footer = () => {
           <p className="flex items-center justify-center gap-3 lg:justify-self-start lg:text-left">
             © 2026 Md. Ahad Hossain. All rights reserved.
           </p>
-
-          {/* Dynamic Location + Local Time */}
-
-          <motion.div
-            whileHover={reduceMotion ? undefined : { y: -2 }}
-            className="group cursor-pointer relative flex max-w-full flex-col items-center gap-1 justify-self-center rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-slate-300 transition-colors duration-300 hover:border-teal-400/30 sm:flex-row sm:gap-3 sm:rounded-full sm:py-2"
-          >
-            {/* Privacy Tooltip */}
-
-            <span
-              role="tooltip"
-              className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-3 w-max max-w-[260px] -translate-x-1/2 translate-y-2 rounded-xl border border-teal-400/20 bg-[#0c1728] px-4 py-2.5 text-center text-xs text-slate-300 opacity-0 shadow-[0_8px_30px_rgba(0,0,0,0.35)] transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100"
-            >
-              <span className="font-medium text-teal-400">
-                <span aria-hidden="true">🔒 </span>
-                Privacy Protected
-              </span>
-
-              <span className="mt-1 block text-slate-400">
-                Your location is not stored.
-              </span>
-
-              {/* Tooltip Arrow */}
-              <span
-                aria-hidden="true"
-                className="absolute left-1/2 top-full -translate-x-1/2 border-[6px] border-transparent border-t-[#0c1728]"
-              />
-            </span>
-
-            {/* Live Indicator */}
-
-            <span className="flex items-center gap-2 whitespace-nowrap">
-              <span className="relative flex h-2 w-2 shrink-0">
-                <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 motion-safe:animate-ping" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-              </span>
-
-              {/* Country Flag + Location */}
-
-              <span>
-                <span>{place}</span>
-              </span>
-
-              {/* Animated Local Time */}
-
-              <span className="relative inline-flex min-w-[4.5rem] justify-center overflow-hidden font-semibold tabular-nums text-white">
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.span
-                    key={time || "empty"}
-                    initial={reduceMotion ? false : { y: "100%", opacity: 0 }}
-                    animate={{
-                      y: "0%",
-                      opacity: 1,
-                    }}
-                    exit={reduceMotion ? undefined : { y: "-100%", opacity: 0 }}
-                    transition={{
-                      duration: 0.25,
-                      ease: "easeOut",
-                    }}
-                    className="inline-block"
-                  >
-                    {time || "--:--"}
-                  </motion.span>
-                </AnimatePresence>
-              </span>
-
-              {/* GMT Offset */}
-
-              <span className="text-slate-400">({gmt || "GMT"})</span>
-            </span>
-          </motion.div>
 
           {/* Built With Me */}
 

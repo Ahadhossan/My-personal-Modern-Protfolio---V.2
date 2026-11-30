@@ -2,29 +2,56 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="./public/Agenda_logo-1.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ahad-dev</title>
 
-    <!-- Google tag (GTM) -->
-    <script
-      async
-      src="https://www.googletagmanager.com/gtm.js?id=GTM-NSFNF7VV"
-    ></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-      gtag("js", new Date());
-    </script>
+    <!-- Primary SEO -->
+    <title>Ahad.Dev | Frontend Developer & Product Excellence Engineer</title>
 
+    <meta
+      name="description"
+      content="I'm Ahad Hossain, a Frontend Developer specializing in React.js, Next.js, TypeScript, and modern web applications. Explore my portfolio, projects, and professional experience."
+    />
+
+    <meta name="author" content="Ahad Hossain" />
+    <meta
+      name="keywords"
+      content="Ahad Hossain, Frontend Developer, React Developer, Next.js Developer, TypeScript, Web Developer, Bangladesh"
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#070d18" />
+
+    <!-- Open Graph / Social Sharing -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Ahad.Dev | Frontend Developer" />
+    <meta
+      property="og:description"
+      content="Explore Ahad Hossain's portfolio, projects, skills, and experience in React.js, Next.js, and TypeScript."
+    />
+    <meta
+      property="og:url"
+      content="https://ahad-portfolio-website-ivla.vercel.app/"
+    />
+    <meta property="og:site_name" content="Ahad.Dev" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Ahad.Dev | Frontend Developer" />
+    <meta
+      name="twitter:description"
+      content="Explore my portfolio, projects, and experience in React.js, Next.js, and TypeScript."
+    />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/Agenda_logo-1.svg" />
+
+    <!-- Theme Initialization -->
     <script>
       (() => {
         let theme = "system";
 
         try {
           const savedTheme = localStorage.getItem("theme");
+
           if (
             savedTheme === "light" ||
             savedTheme === "system" ||
@@ -33,21 +60,26 @@
             theme = savedTheme;
           }
         } catch {
-          // Use the system preference when local storage is unavailable.
+          // Use system preference if storage is unavailable.
         }
 
-        const isDark =
-          theme === "dark" ||
-          (theme === "system" &&
-            window.matchMedia("(prefers-color-scheme: dark)").matches);
+        const prefersDark = window.matchMedia(
+          "(prefers-color-scheme: dark)",
+        ).matches;
 
-        document.documentElement.classList.toggle("dark", isDark);
-        document.documentElement.style.colorScheme = isDark ? "dark" : "light";
+        const isDark = theme === "dark" || (theme === "system" && prefersDark);
+
+        const root = document.documentElement;
+
+        root.classList.toggle("dark", isDark);
+        root.style.colorScheme = isDark ? "dark" : "light";
       })();
     </script>
   </head>
+
   <body>
     <div id="root"></div>
+
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
