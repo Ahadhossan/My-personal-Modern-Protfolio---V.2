@@ -180,8 +180,6 @@ const TOTAL_CHARS = cursorPos;
 
 const SECONDS_PER_CHAR = 0.02;
 
-const techChips = ["React", "Next.js", "TypeScript", "Tailwind"];
-
 const socials = [
   {
     label: "GitHub",
@@ -288,12 +286,10 @@ const CodeCard: FC<{ reduceMotion: boolean; active: boolean }> = ({
 
   // Typing progress: 0 → TOTAL_CHARS, in one motion value
   const progress = useMotionValue(reduceMotion ? TOTAL_CHARS : 0);
-  const [done, setDone] = useState(reduceMotion);
 
   useEffect(() => {
     if (reduceMotion) {
       progress.set(TOTAL_CHARS);
-      setDone(true);
       return;
     }
 
@@ -301,7 +297,6 @@ const CodeCard: FC<{ reduceMotion: boolean; active: boolean }> = ({
       duration: TOTAL_CHARS * SECONDS_PER_CHAR,
       ease: "linear",
       delay: 1.1,
-      onComplete: () => setDone(true),
     });
 
     return () => controls.stop();

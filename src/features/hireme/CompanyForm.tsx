@@ -10,7 +10,6 @@ import {
 } from "framer-motion";
 import {
   AlertCircle,
-  ArrowRight,
   BriefcaseBusiness,
   Building2,
   DollarSign,
